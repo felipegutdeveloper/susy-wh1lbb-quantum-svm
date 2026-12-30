@@ -16,7 +16,7 @@ O detector vê **1 lépton, 2 b-jets e energia transversa perdida**, porque os n
 
 | Classe | Rótulo | Processos |
 |---|---|---|
-| `signal` | 1 | SUSY com 125 < Δm(χ̃₁±, χ̃₁⁰) < 200 GeV |
+| `signal` | 1 | SUSY, com diferença de massa chargino–neutralino entre 125 e 200 GeV |
 | `background` | 0 | tt̄, single top, W+jatos e Wh do Modelo Padrão |
 
 ## Dados
@@ -24,7 +24,7 @@ O detector vê **1 lépton, 2 b-jets e energia transversa perdida**, porque os n
 - **Fonte:** [ATLAS SUSY Searches in Wh1Lbb Channel Open Data Set](https://opendata.cern.ch/record/28100), DOI [10.7483/OPENDATA.ATLAS.KG0B.XX5J](http://doi.org/10.7483/OPENDATA.ATLAS.KG0B.XX5J), licença CC0.
 - **Amostra:** 2.000 eventos simulados, sendo 1.000 de sinal e 250 de cada processo de fundo. O conjunto completo tem 576 GiB; o notebook lê só as colunas necessárias, por streaming.
 - **Árvore:** só a nominal (`CollectionTree_PFlow_`). As demais são variações sistemáticas.
-- **Pré-seleção**, igual à do treino do BDT do ATLAS ([arXiv:2310.08171](https://arxiv.org/abs/2310.08171)): 1 lépton com pT > 27 GeV, 2 a 3 jatos, 2 b-jets, E_T^miss > 50 GeV, significância de E_T^miss > 5 e 50 < m_bb < 200 GeV.
+- **Pré-seleção**, igual à do treino do BDT do ATLAS ([arXiv:2310.08171](https://arxiv.org/abs/2310.08171)): 1 lépton com pT > 27 GeV, 2 a 3 jatos, 2 b-jets, energia transversa perdida (MET) > 50 GeV, significância da MET > 5 e massa dos dois b-jets entre 50 e 200 GeV.
 
 **Variáveis de entrada (30):**
 
@@ -37,19 +37,7 @@ Os arquivos também trazem escores de BDT, pesos e números de amostra. Eles **n
 
 ## Pipeline
 
-```mermaid
-flowchart TD
-    A[Arquivos ROOT no CERN] --> B[Leitura e pré-seleção<br/>2.000 eventos, 30 variáveis]
-    B --> C[EDA e PCA em 2D e 3D]
-    C --> D[LightGBM<br/>importância das variáveis]
-    D --> E[VIF e correlação<br/>30 para 27 variáveis]
-    E --> F[SelectKBest<br/>8 variáveis = 8 qubits]
-    F --> G[Treino 70% e teste 30%]
-    G --> H[QSVC<br/>ZZFeatureMap]
-    G --> I[SVC<br/>kernel RBF]
-    H --> J[Comparação<br/>AUC, F1, acurácia]
-    I --> J
-```
+![Pipeline: dados do CERN, pré-seleção, LightGBM, correlação, SelectKBest, divisão treino e teste, QSVC e SVC, comparação](pipeline.svg)
 
 1. **Leitura.** O `uproot` abre os arquivos por XRootD, com HTTPS como alternativa. A amostra fica salva em `wh1lbb_amostra.csv` para as próximas execuções.
 2. **Limpeza.** Eventos com 2 jatos não têm 3º jato. O valor −99 que marca essa ausência vira 0.
@@ -116,6 +104,7 @@ Parâmetros principais, no início do notebook:
 
 ```
 ├── susy_wh1lbb_quantum_classical_svm.ipynb   # pipeline completo
+├── pipeline.svg                              # diagrama do README
 ├── requirements.txt
 └── README.md
 ```
