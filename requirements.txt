@@ -1,0 +1,25 @@
+# Kernel quântico
+qiskit>=1.3,<2
+qiskit-machine-learning==0.8.4
+qiskit-algorithms>=0.3,<0.4
+
+# Leitura dos arquivos ROOT do CERN
+uproot
+awkward
+xrootd
+fsspec-xrootd
+aiohttp
+requests
+
+# Aprendizado de máquina e análise
+torch          # só para detectar a GPU
+lightgbm
+scikit-learn
+statsmodels
+numpy
+pandas
+matplotlib
+seaborn
+plotly
+tqdm
+notebook
